@@ -75,7 +75,7 @@ export default function Tasks() {
         </Box>
 
         {tasks.map((task) => (
-          <Card key={task._id}>
+          <Card key={task._id} className="task-management-card">
             <CardContent
               sx={{
                 display: "flex",
@@ -125,7 +125,7 @@ export default function Tasks() {
                 </Box>
               </Box>
 
-              <Box display="flex" gap={1}>
+              <Box display="flex" gap={1} className="task-management-actions">
                 <Button
                   size="small"
                   onClick={() => {

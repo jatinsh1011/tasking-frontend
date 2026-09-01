@@ -49,6 +49,7 @@ export default function Sidebar() {
       bgcolor="#fff"
       p={2}
       borderRight="1px solid #e3e3e3"
+      className="app-sidebar"
     >
       <IconButton disableRipple>
         <img

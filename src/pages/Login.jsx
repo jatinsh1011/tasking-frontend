@@ -21,7 +21,10 @@ export default function Login() {
   const [form, setForm] = useState({
     username: "",
     password: "",
+    workspaceName: "",
   });
+
+  const [isRegistering, setIsRegistering] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({
@@ -34,14 +37,19 @@ export default function Login() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleLogin = async () => {
+  const handleSubmit = async () => {
     try {
       setLoading(true);
-      const response = await api.post("/auth/login", form);
+      const response = await api.post(
+        isRegistering ? "/auth/register-admin" : "/auth/login",
+        isRegistering
+          ? form
+          : { username: form.username, password: form.password }
+      );
 
       setToast({
         open: true,
-        message: response.data.message || "Login successful",
+        message: response.data.message || (isRegistering ? "Workspace created" : "Login successful"),
         severity: "success",
       });
 
@@ -115,11 +123,13 @@ export default function Login() {
           >
             <Stack spacing={2}>
               <Typography variant="h5" fontWeight={600}>
-                Welcome back 👋
+                {isRegistering ? "Create your workspace" : "Welcome back 👋"}
               </Typography>
 
               <Typography variant="body2" color="text.secondary">
-                Login to continue to Tasking
+                {isRegistering
+                  ? "Register as an admin and create a private Tasking workspace"
+                  : "Login to continue to Tasking"}
               </Typography>
 
               <Divider />
@@ -130,8 +140,18 @@ export default function Login() {
                 value={form.username}
                 onChange={handleChange}
                 fullWidth
-                onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+                onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
               />
+
+              {isRegistering && (
+                <TextField
+                  label="Workspace name (optional)"
+                  name="workspaceName"
+                  value={form.workspaceName}
+                  onChange={handleChange}
+                  fullWidth
+                />
+              )}
 
               <TextField
                 label="Password"
@@ -140,13 +160,14 @@ export default function Login() {
                 value={form.password}
                 onChange={handleChange}
                 fullWidth
-                onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+                onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+                helperText={isRegistering ? "Use at least 8 characters" : undefined}
               />
 
               <Button
                 variant="contained"
                 size="large"
-                onClick={handleLogin}
+                onClick={handleSubmit}
                 disabled={loading}
                 sx={{
                   mt: 1,
@@ -155,7 +176,17 @@ export default function Login() {
                   fontWeight: 600,
                 }}
               >
-                {loading ? "Logging in..." : "Login"}
+                {loading
+                  ? (isRegistering ? "Creating workspace..." : "Logging in...")
+                  : (isRegistering ? "Create admin workspace" : "Login")}
+              </Button>
+
+              <Button
+                variant="text"
+                onClick={() => setIsRegistering((value) => !value)}
+                disabled={loading}
+              >
+                {isRegistering ? "Already have an account? Login" : "New here? Register as an admin"}
               </Button>
 
               <Typography

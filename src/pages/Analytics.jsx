@@ -66,7 +66,9 @@ export default function Analytics() {
   };
 
   const workloadChart = {
-    series: workload.map((u) => u.loggedHours),
+    // Workload represents planned capacity; logged hours are shown below as
+    // progress. This also avoids an empty pie before anyone logs work.
+    series: workload.map((u) => u.estimatedHours),
     options: {
       labels: workload.map((u) => u.username),
       legend: { position: "bottom" },
@@ -126,12 +128,18 @@ export default function Analytics() {
               <Typography variant="h6" gutterBottom>
                 Workload Distribution
               </Typography>
-              <Chart
-                type="pie"
-                series={workloadChart.series}
-                options={workloadChart.options}
-                height={280}
-              />
+              {workloadChart.series.some((hours) => hours > 0) ? (
+                <Chart
+                  type="pie"
+                  series={workloadChart.series}
+                  options={workloadChart.options}
+                  height={280}
+                />
+              ) : (
+                <Box height={280} display="flex" alignItems="center" justifyContent="center">
+                  <Typography color="text.secondary">No assigned task hours yet.</Typography>
+                </Box>
+              )}
             </CardContent>
           </Card>
         </Grid>
